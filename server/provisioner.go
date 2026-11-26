@@ -55,6 +55,18 @@ func (g *provisionerServer) Provision(ctx context.Context, req *provisioner.Prov
 	}, nil
 }
 
+func (g *provisionerServer) Complete(ctx context.Context, req *provisioner.CompleteRequest) (*provisioner.CompleteResponse, error) {
+	p, err := g.instance.get()
+	if err != nil {
+		return nil, err
+	}
+	res, err := p.Complete(ctx, integration.CompleteRequest{Handle: req.Handle, Labels: req.Labels, Params: req.Params})
+	if err != nil {
+		return nil, err
+	}
+	return &provisioner.CompleteResponse{Handle: res.Handle, Location: res.Location}, nil
+}
+
 func (g *provisionerServer) Deprovision(ctx context.Context, req *provisioner.DeprovisionRequest) (*provisioner.DeprovisionResponse, error) {
 	p, err := g.instance.get()
 	if err != nil {

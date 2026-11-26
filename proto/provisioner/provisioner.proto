@@ -10,6 +10,7 @@ service Provisioner {
   rpc Init(InitRequest) returns (InitResponse);
   rpc Ping(PingRequest) returns (PingResponse);
   rpc Provision(ProvisionRequest) returns (ProvisionResponse);
+  rpc Complete(CompleteRequest) returns (CompleteResponse);
   rpc Deprovision(DeprovisionRequest) returns (DeprovisionResponse);
   rpc Close(CloseRequest) returns (CloseResponse);
 }
@@ -42,6 +43,22 @@ message ProvisionResponse {
   // Target is the exporter's configuration, location included. It may hold
   // credentials: it is for the restore, not for storage.
   map<string, string> target = 3;
+}
+
+message CompleteRequest {
+  // The handle Provision answered.
+  string handle = 1;
+  // The labels and params Provision was given.
+  map<string, string> labels = 2;
+  map<string, string> params = 3;
+}
+
+message CompleteResponse {
+  // Handle replaces the one Provision answered, when what now exists is
+  // named differently. Empty keeps it.
+  string handle = 1;
+  // Location names what now exists, for display. Empty keeps the target's.
+  string location = 2;
 }
 
 message DeprovisionRequest {

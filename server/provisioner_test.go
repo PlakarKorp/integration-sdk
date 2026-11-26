@@ -29,6 +29,13 @@ func (f *fakeProvisioner) Provision(_ context.Context, req integration.Provision
 	}, nil
 }
 
+func (f *fakeProvisioner) Complete(_ context.Context, req integration.CompleteRequest) (*integration.CompleteResponse, error) {
+	return &integration.CompleteResponse{
+		Handle:   req.Handle + "-built-" + req.Params["size"],
+		Location: "fs:///built/" + req.Labels["plakman.job"],
+	}, nil
+}
+
 func (f *fakeProvisioner) Deprovision(_ context.Context, handle string) error {
 	f.deprovisioned = handle
 	return nil
@@ -83,8 +90,17 @@ func TestProvisionerRoundTrip(t *testing.T) {
 	require.Equal(t, "fs", res.Protocol)
 	require.Equal(t, map[string]string{"location": "fs:///tmp/x"}, res.Target)
 
-	require.NoError(t, p.Deprovision(ctx, res.Handle))
-	require.Equal(t, "h-42-small", fake.deprovisioned)
+	done, err := p.Complete(ctx, integration.CompleteRequest{
+		Handle: res.Handle,
+		Labels: map[string]string{"plakman.job": "42"},
+		Params: map[string]string{"size": "small"},
+	})
+	require.NoError(t, err)
+	require.Equal(t, "h-42-small-built-small", done.Handle)
+	require.Equal(t, "fs:///built/42", done.Location)
+
+	require.NoError(t, p.Deprovision(ctx, done.Handle))
+	require.Equal(t, "h-42-small-built-small", fake.deprovisioned)
 
 	r := client.NewResolver(conn)
 	opts, err := r.Resolve(ctx, integration.ResolveRequest{
