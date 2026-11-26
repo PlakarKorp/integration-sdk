@@ -91,10 +91,30 @@ func (p *localdir) Provision(ctx context.Context, req integration.ProvisionReque
 	return res, nil
 }
 
-func (p *localdir) Deprovision(ctx context.Context, handle string) error {
+// Complete has nothing to build: a directory is a container the restore
+// fills. It leaves a marker, so the step shows on disk.
+func (p *localdir) Complete(ctx context.Context, req integration.CompleteRequest) (*integration.CompleteResponse, error) {
+	if err := p.contains(req.Handle); err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(filepath.Join(req.Handle, ".completed"), []byte(time.Now().UTC().Format(time.RFC3339)+"\n"), 0o644); err != nil {
+		return nil, err
+	}
+	return &integration.CompleteResponse{}, nil
+}
+
+// contains refuses a handle that is not a directory under baseDir.
+func (p *localdir) contains(handle string) error {
 	rel, err := filepath.Rel(p.baseDir, handle)
 	if err != nil || rel == "." || strings.HasPrefix(rel, "..") {
 		return fmt.Errorf("%s is not under %s", handle, p.baseDir)
+	}
+	return nil
+}
+
+func (p *localdir) Deprovision(ctx context.Context, handle string) error {
+	if err := p.contains(handle); err != nil {
+		return err
 	}
 	return os.RemoveAll(handle)
 }
