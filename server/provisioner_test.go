@@ -23,7 +23,7 @@ func (f *fakeProvisioner) Ping(context.Context) error { return nil }
 
 func (f *fakeProvisioner) Provision(_ context.Context, req integration.ProvisionRequest) (*integration.ProvisionResponse, error) {
 	return &integration.ProvisionResponse{
-		Handle:   "h-" + req.Labels["plakman.job"],
+		Handle:   "h-" + req.Labels["plakman.job"] + "-" + req.Params["size"],
 		Protocol: "fs",
 		Target:   map[string]string{"location": "fs:///tmp/" + f.config["name"]},
 	}, nil
@@ -74,14 +74,17 @@ func TestProvisionerRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, p.Ping(ctx))
 
-	res, err := p.Provision(ctx, integration.ProvisionRequest{Labels: map[string]string{"plakman.job": "42"}})
+	res, err := p.Provision(ctx, integration.ProvisionRequest{
+		Labels: map[string]string{"plakman.job": "42"},
+		Params: map[string]string{"size": "small"},
+	})
 	require.NoError(t, err)
-	require.Equal(t, "h-42", res.Handle)
+	require.Equal(t, "h-42-small", res.Handle)
 	require.Equal(t, "fs", res.Protocol)
 	require.Equal(t, map[string]string{"location": "fs:///tmp/x"}, res.Target)
 
 	require.NoError(t, p.Deprovision(ctx, res.Handle))
-	require.Equal(t, "h-42", fake.deprovisioned)
+	require.Equal(t, "h-42-small", fake.deprovisioned)
 
 	r := client.NewResolver(conn)
 	opts, err := r.Resolve(ctx, integration.ResolveRequest{

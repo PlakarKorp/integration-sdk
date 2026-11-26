@@ -26,7 +26,7 @@ func (g *provisionerClient) Ping(ctx context.Context) error {
 }
 
 func (g *provisionerClient) Provision(ctx context.Context, req integration.ProvisionRequest) (*integration.ProvisionResponse, error) {
-	res, err := g.client.Provision(ctx, &provisioner.ProvisionRequest{Labels: req.Labels})
+	res, err := g.client.Provision(ctx, &provisioner.ProvisionRequest{Labels: req.Labels, Params: req.Params})
 	if err != nil {
 		return nil, unwrap(err)
 	}

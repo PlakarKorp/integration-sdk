@@ -11,10 +11,14 @@ type Provisioner interface {
 	Close(ctx context.Context) error
 }
 
-// ProvisionRequest carries the labels to attach to what is created, as the
-// provider allows: at least the job it was created for.
+// ProvisionRequest says what to create. Params are what this one resource is
+// made of, validated against the provisioner's parameters schema: the
+// configuration the provisioner was started with is only who creates it.
+// Labels are attached to what is created, as the provider allows: at least
+// the job it was created for.
 type ProvisionRequest struct {
 	Labels map[string]string
+	Params map[string]string
 }
 
 // ProvisionResponse names what was created and the exporter target to

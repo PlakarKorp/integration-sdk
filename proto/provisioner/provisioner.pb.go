@@ -177,7 +177,11 @@ type ProvisionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Labels the provisioner attaches to what it creates, as the provider
 	// allows: at least the job it was created for.
-	Labels        map[string]string `protobuf:"bytes,1,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Labels map[string]string `protobuf:"bytes,1,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Params are what this one resource is made of, validated against the
+	// provisioner's parameters schema. The configuration given to Init is who
+	// creates it.
+	Params        map[string]string `protobuf:"bytes,2,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -215,6 +219,13 @@ func (*ProvisionRequest) Descriptor() ([]byte, []int) {
 func (x *ProvisionRequest) GetLabels() map[string]string {
 	if x != nil {
 		return x.Labels
+	}
+	return nil
+}
+
+func (x *ProvisionRequest) GetParams() map[string]string {
+	if x != nil {
+		return x.Params
 	}
 	return nil
 }
@@ -447,10 +458,14 @@ const file_provisioner_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x0e\n" +
 	"\fInitResponse\"\r\n" +
 	"\vPingRequest\"\x0e\n" +
-	"\fPingResponse\"\x90\x01\n" +
+	"\fPingResponse\"\x8e\x02\n" +
 	"\x10ProvisionRequest\x12A\n" +
-	"\x06labels\x18\x01 \x03(\v2).provisioner.ProvisionRequest.LabelsEntryR\x06labels\x1a9\n" +
+	"\x06labels\x18\x01 \x03(\v2).provisioner.ProvisionRequest.LabelsEntryR\x06labels\x12A\n" +
+	"\x06params\x18\x02 \x03(\v2).provisioner.ProvisionRequest.ParamsEntryR\x06params\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
+	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc6\x01\n" +
 	"\x11ProvisionResponse\x12\x16\n" +
@@ -484,7 +499,7 @@ func file_provisioner_proto_rawDescGZIP() []byte {
 	return file_provisioner_proto_rawDescData
 }
 
-var file_provisioner_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_provisioner_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_provisioner_proto_goTypes = []any{
 	(*InitRequest)(nil),         // 0: provisioner.InitRequest
 	(*InitResponse)(nil),        // 1: provisioner.InitResponse
@@ -498,27 +513,29 @@ var file_provisioner_proto_goTypes = []any{
 	(*CloseResponse)(nil),       // 9: provisioner.CloseResponse
 	nil,                         // 10: provisioner.InitRequest.ConfigEntry
 	nil,                         // 11: provisioner.ProvisionRequest.LabelsEntry
-	nil,                         // 12: provisioner.ProvisionResponse.TargetEntry
+	nil,                         // 12: provisioner.ProvisionRequest.ParamsEntry
+	nil,                         // 13: provisioner.ProvisionResponse.TargetEntry
 }
 var file_provisioner_proto_depIdxs = []int32{
 	10, // 0: provisioner.InitRequest.config:type_name -> provisioner.InitRequest.ConfigEntry
 	11, // 1: provisioner.ProvisionRequest.labels:type_name -> provisioner.ProvisionRequest.LabelsEntry
-	12, // 2: provisioner.ProvisionResponse.target:type_name -> provisioner.ProvisionResponse.TargetEntry
-	0,  // 3: provisioner.Provisioner.Init:input_type -> provisioner.InitRequest
-	2,  // 4: provisioner.Provisioner.Ping:input_type -> provisioner.PingRequest
-	4,  // 5: provisioner.Provisioner.Provision:input_type -> provisioner.ProvisionRequest
-	6,  // 6: provisioner.Provisioner.Deprovision:input_type -> provisioner.DeprovisionRequest
-	8,  // 7: provisioner.Provisioner.Close:input_type -> provisioner.CloseRequest
-	1,  // 8: provisioner.Provisioner.Init:output_type -> provisioner.InitResponse
-	3,  // 9: provisioner.Provisioner.Ping:output_type -> provisioner.PingResponse
-	5,  // 10: provisioner.Provisioner.Provision:output_type -> provisioner.ProvisionResponse
-	7,  // 11: provisioner.Provisioner.Deprovision:output_type -> provisioner.DeprovisionResponse
-	9,  // 12: provisioner.Provisioner.Close:output_type -> provisioner.CloseResponse
-	8,  // [8:13] is the sub-list for method output_type
-	3,  // [3:8] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	12, // 2: provisioner.ProvisionRequest.params:type_name -> provisioner.ProvisionRequest.ParamsEntry
+	13, // 3: provisioner.ProvisionResponse.target:type_name -> provisioner.ProvisionResponse.TargetEntry
+	0,  // 4: provisioner.Provisioner.Init:input_type -> provisioner.InitRequest
+	2,  // 5: provisioner.Provisioner.Ping:input_type -> provisioner.PingRequest
+	4,  // 6: provisioner.Provisioner.Provision:input_type -> provisioner.ProvisionRequest
+	6,  // 7: provisioner.Provisioner.Deprovision:input_type -> provisioner.DeprovisionRequest
+	8,  // 8: provisioner.Provisioner.Close:input_type -> provisioner.CloseRequest
+	1,  // 9: provisioner.Provisioner.Init:output_type -> provisioner.InitResponse
+	3,  // 10: provisioner.Provisioner.Ping:output_type -> provisioner.PingResponse
+	5,  // 11: provisioner.Provisioner.Provision:output_type -> provisioner.ProvisionResponse
+	7,  // 12: provisioner.Provisioner.Deprovision:output_type -> provisioner.DeprovisionResponse
+	9,  // 13: provisioner.Provisioner.Close:output_type -> provisioner.CloseResponse
+	9,  // [9:14] is the sub-list for method output_type
+	4,  // [4:9] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_provisioner_proto_init() }
@@ -532,7 +549,7 @@ func file_provisioner_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_provisioner_proto_rawDesc), len(file_provisioner_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

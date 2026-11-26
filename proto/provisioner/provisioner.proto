@@ -28,6 +28,10 @@ message ProvisionRequest {
   // Labels the provisioner attaches to what it creates, as the provider
   // allows: at least the job it was created for.
   map<string, string> labels = 1;
+  // Params are what this one resource is made of, validated against the
+  // provisioner's parameters schema. The configuration given to Init is who
+  // creates it.
+  map<string, string> params = 2;
 }
 
 message ProvisionResponse {

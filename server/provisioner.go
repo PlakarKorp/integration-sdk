@@ -44,7 +44,7 @@ func (g *provisionerServer) Provision(ctx context.Context, req *provisioner.Prov
 	if err != nil {
 		return nil, err
 	}
-	res, err := p.Provision(ctx, integration.ProvisionRequest{Labels: req.Labels})
+	res, err := p.Provision(ctx, integration.ProvisionRequest{Labels: req.Labels, Params: req.Params})
 	if err != nil {
 		return nil, err
 	}
