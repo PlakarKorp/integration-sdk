@@ -18,9 +18,6 @@ import (
 // credentials, so a restore into a provisioned target can be tried anywhere.
 type localdir struct {
 	baseDir string
-	parent  string
-	prefix  string
-	flavor  string
 	// sftpBase and identity, when set, hand the directory back as an sftp
 	// target: the base URL an SFTP server serves baseDir at, and the key
 	// file that logs into it. Without them the target is the fs exporter.
@@ -28,23 +25,17 @@ type localdir struct {
 	identity string
 }
 
+// NewProvisioner takes the connector's configuration: where directories are
+// created and how a restore reaches them. What one directory is made of comes
+// with each Provision.
 func NewProvisioner(ctx context.Context, params map[string]string) (integration.Provisioner, error) {
 	p := &localdir{
 		baseDir:  params["base_dir"],
-		parent:   params["parent"],
-		prefix:   params["name_prefix"],
-		flavor:   params["flavor"],
 		sftpBase: strings.TrimRight(params["sftp_base"], "/"),
 		identity: params["ssh_identity"],
 	}
 	if p.baseDir == "" || !filepath.IsAbs(p.baseDir) {
 		return nil, errors.New("base_dir: an absolute path is required")
-	}
-	if p.prefix == "" {
-		p.prefix = "restore"
-	}
-	if strings.ContainsAny(p.prefix+p.parent, `/\`) {
-		return nil, errors.New("name_prefix and parent must be single path components")
 	}
 	return p, nil
 }
@@ -61,18 +52,25 @@ func (p *localdir) Ping(ctx context.Context) error {
 }
 
 func (p *localdir) Provision(ctx context.Context, req integration.ProvisionRequest) (*integration.ProvisionResponse, error) {
-	name := p.prefix + "-" + time.Now().UTC().Format("20060102-150405")
+	parent, prefix, flavor := req.Params["parent"], req.Params["name_prefix"], req.Params["flavor"]
+	if prefix == "" {
+		prefix = "restore"
+	}
+	if strings.ContainsAny(prefix+parent, `/\`) {
+		return nil, errors.New("name_prefix and parent must be single path components")
+	}
+	name := prefix + "-" + time.Now().UTC().Format("20060102-150405")
 	if job := req.Labels["plakman.job"]; job != "" {
 		name += "-" + job
 	}
-	dir := filepath.Join(p.baseDir, p.parent, name)
+	dir := filepath.Join(p.baseDir, parent, name)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
 	// The flavor is a stand-in for what a cloud provisioner would size the
 	// resource with; recording it makes the chosen value visible on disk.
-	if p.flavor != "" {
-		if err := os.WriteFile(filepath.Join(dir, ".flavor"), []byte(p.flavor+"\n"), 0o644); err != nil {
+	if flavor != "" {
+		if err := os.WriteFile(filepath.Join(dir, ".flavor"), []byte(flavor+"\n"), 0o644); err != nil {
 			return nil, err
 		}
 	}
@@ -115,8 +113,9 @@ var flavors = []integration.Option{
 		Attributes: map[string]string{"cpu": "32", "ram": "137438953472", "price": "1.28", "stock": "out"}},
 }
 
-// Resolver answers the two dynamic fields of the form: the flavors, a fixed
-// list, and the directories under base_dir, which depend on another field.
+// Resolver answers the two dynamic fields of the parameters form: the
+// flavors, a fixed list, and the directories under base_dir, which comes
+// from the connector's configuration.
 type Resolver struct{}
 
 func (Resolver) Resolve(ctx context.Context, req integration.ResolveRequest) (*integration.ResolveResponse, error) {

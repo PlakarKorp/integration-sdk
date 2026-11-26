@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Example local directory provisioner",
+  "description": "Creates a directory to restore into.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "base_dir",
-    "flavor"
+    "base_dir"
   ],
   "properties": {
     "base_dir": {
@@ -13,20 +13,6 @@
       "minLength": 1,
       "default": "/tmp/plakar-restores",
       "description": "Directory the restore targets are created under. Must exist."
-    },
-    "parent": {
-      "type": "string",
-      "description": "Existing directory under base_dir to create the target in."
-    },
-    "name_prefix": {
-      "type": "string",
-      "default": "restore",
-      "description": "Prefix of the created directory's name."
-    },
-    "flavor": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Size of the target. Recorded in the created directory."
     },
     "sftp_base": {
       "type": "string",

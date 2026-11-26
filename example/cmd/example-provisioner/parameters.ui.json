@@ -10,23 +10,14 @@
       "elements": [
         {
           "type": "Control",
-          "scope": "#/properties/base_dir",
-          "label": "Base directory"
-        },
-        {
-          "type": "Control",
           "scope": "#/properties/parent",
           "label": "Parent directory",
           "options": {
             "widget": "select",
-            "description": "Directories found under {base_dir}.",
+            "description": "Directories found under the connector's base directory.",
             "optionsSource": {
               "resolver": "dirs",
-              "params": {
-                "base_dir": {
-                  "scope": "#/properties/base_dir"
-                }
-              }
+              "params": {}
             }
           }
         },
@@ -34,16 +25,6 @@
           "type": "Control",
           "scope": "#/properties/name_prefix",
           "label": "Name prefix"
-        },
-        {
-          "type": "Control",
-          "scope": "#/properties/sftp_base",
-          "label": "SFTP base URL"
-        },
-        {
-          "type": "Control",
-          "scope": "#/properties/ssh_identity",
-          "label": "SSH identity file"
         }
       ]
     },

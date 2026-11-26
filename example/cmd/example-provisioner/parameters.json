@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Example local directory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "flavor"
+  ],
+  "properties": {
+    "parent": {
+      "type": "string",
+      "description": "Existing directory under the base directory to create the target in."
+    },
+    "name_prefix": {
+      "type": "string",
+      "default": "restore",
+      "description": "Prefix of the created directory's name."
+    },
+    "flavor": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Size of the target. Recorded in the created directory."
+    }
+  }
+}
