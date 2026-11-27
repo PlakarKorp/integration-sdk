@@ -91,16 +91,16 @@ func (p *localdir) Provision(ctx context.Context, req integration.ProvisionReque
 	return res, nil
 }
 
-// Complete has nothing to build: a directory is a container the restore
+// Finalize has nothing to build: a directory is a container the restore
 // fills. It leaves a marker, so the step shows on disk.
-func (p *localdir) Complete(ctx context.Context, req integration.CompleteRequest) (*integration.CompleteResponse, error) {
+func (p *localdir) Finalize(ctx context.Context, req integration.FinalizeRequest) (*integration.FinalizeResponse, error) {
 	if err := p.contains(req.Handle); err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(filepath.Join(req.Handle, ".completed"), []byte(time.Now().UTC().Format(time.RFC3339)+"\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(req.Handle, ".finalized"), []byte(time.Now().UTC().Format(time.RFC3339)+"\n"), 0o644); err != nil {
 		return nil, err
 	}
-	return &integration.CompleteResponse{}, nil
+	return &integration.FinalizeResponse{}, nil
 }
 
 // contains refuses a handle that is not a directory under baseDir.

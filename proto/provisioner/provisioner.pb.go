@@ -294,7 +294,7 @@ func (x *ProvisionResponse) GetTarget() map[string]string {
 	return nil
 }
 
-type CompleteRequest struct {
+type FinalizeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The handle Provision answered.
 	Handle string `protobuf:"bytes,1,opt,name=handle,proto3" json:"handle,omitempty"`
@@ -305,20 +305,20 @@ type CompleteRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CompleteRequest) Reset() {
-	*x = CompleteRequest{}
+func (x *FinalizeRequest) Reset() {
+	*x = FinalizeRequest{}
 	mi := &file_provisioner_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CompleteRequest) String() string {
+func (x *FinalizeRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CompleteRequest) ProtoMessage() {}
+func (*FinalizeRequest) ProtoMessage() {}
 
-func (x *CompleteRequest) ProtoReflect() protoreflect.Message {
+func (x *FinalizeRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_provisioner_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -330,33 +330,33 @@ func (x *CompleteRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CompleteRequest.ProtoReflect.Descriptor instead.
-func (*CompleteRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use FinalizeRequest.ProtoReflect.Descriptor instead.
+func (*FinalizeRequest) Descriptor() ([]byte, []int) {
 	return file_provisioner_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *CompleteRequest) GetHandle() string {
+func (x *FinalizeRequest) GetHandle() string {
 	if x != nil {
 		return x.Handle
 	}
 	return ""
 }
 
-func (x *CompleteRequest) GetLabels() map[string]string {
+func (x *FinalizeRequest) GetLabels() map[string]string {
 	if x != nil {
 		return x.Labels
 	}
 	return nil
 }
 
-func (x *CompleteRequest) GetParams() map[string]string {
+func (x *FinalizeRequest) GetParams() map[string]string {
 	if x != nil {
 		return x.Params
 	}
 	return nil
 }
 
-type CompleteResponse struct {
+type FinalizeResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Handle replaces the one Provision answered, when what now exists is
 	// named differently. Empty keeps it.
@@ -367,20 +367,20 @@ type CompleteResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CompleteResponse) Reset() {
-	*x = CompleteResponse{}
+func (x *FinalizeResponse) Reset() {
+	*x = FinalizeResponse{}
 	mi := &file_provisioner_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CompleteResponse) String() string {
+func (x *FinalizeResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CompleteResponse) ProtoMessage() {}
+func (*FinalizeResponse) ProtoMessage() {}
 
-func (x *CompleteResponse) ProtoReflect() protoreflect.Message {
+func (x *FinalizeResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_provisioner_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -392,19 +392,19 @@ func (x *CompleteResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CompleteResponse.ProtoReflect.Descriptor instead.
-func (*CompleteResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use FinalizeResponse.ProtoReflect.Descriptor instead.
+func (*FinalizeResponse) Descriptor() ([]byte, []int) {
 	return file_provisioner_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *CompleteResponse) GetHandle() string {
+func (x *FinalizeResponse) GetHandle() string {
 	if x != nil {
 		return x.Handle
 	}
 	return ""
 }
 
-func (x *CompleteResponse) GetLocation() string {
+func (x *FinalizeResponse) GetLocation() string {
 	if x != nil {
 		return x.Location
 	}
@@ -592,17 +592,17 @@ const file_provisioner_proto_rawDesc = "" +
 	"\vTargetEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa3\x02\n" +
-	"\x0fCompleteRequest\x12\x16\n" +
+	"\x0fFinalizeRequest\x12\x16\n" +
 	"\x06handle\x18\x01 \x01(\tR\x06handle\x12@\n" +
-	"\x06labels\x18\x02 \x03(\v2(.provisioner.CompleteRequest.LabelsEntryR\x06labels\x12@\n" +
-	"\x06params\x18\x03 \x03(\v2(.provisioner.CompleteRequest.ParamsEntryR\x06params\x1a9\n" +
+	"\x06labels\x18\x02 \x03(\v2(.provisioner.FinalizeRequest.LabelsEntryR\x06labels\x12@\n" +
+	"\x06params\x18\x03 \x03(\v2(.provisioner.FinalizeRequest.ParamsEntryR\x06params\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"F\n" +
-	"\x10CompleteResponse\x12\x16\n" +
+	"\x10FinalizeResponse\x12\x16\n" +
 	"\x06handle\x18\x01 \x01(\tR\x06handle\x12\x1a\n" +
 	"\blocation\x18\x02 \x01(\tR\blocation\",\n" +
 	"\x12DeprovisionRequest\x12\x16\n" +
@@ -614,7 +614,7 @@ const file_provisioner_proto_rawDesc = "" +
 	"\x04Init\x12\x18.provisioner.InitRequest\x1a\x19.provisioner.InitResponse\x12;\n" +
 	"\x04Ping\x12\x18.provisioner.PingRequest\x1a\x19.provisioner.PingResponse\x12J\n" +
 	"\tProvision\x12\x1d.provisioner.ProvisionRequest\x1a\x1e.provisioner.ProvisionResponse\x12G\n" +
-	"\bComplete\x12\x1c.provisioner.CompleteRequest\x1a\x1d.provisioner.CompleteResponse\x12P\n" +
+	"\bFinalize\x12\x1c.provisioner.FinalizeRequest\x1a\x1d.provisioner.FinalizeResponse\x12P\n" +
 	"\vDeprovision\x12\x1f.provisioner.DeprovisionRequest\x1a .provisioner.DeprovisionResponse\x12>\n" +
 	"\x05Close\x12\x19.provisioner.CloseRequest\x1a\x1a.provisioner.CloseResponseB9Z7github.com/PlakarKorp/integration-sdk/proto/provisionerb\x06proto3"
 
@@ -638,8 +638,8 @@ var file_provisioner_proto_goTypes = []any{
 	(*PingResponse)(nil),        // 3: provisioner.PingResponse
 	(*ProvisionRequest)(nil),    // 4: provisioner.ProvisionRequest
 	(*ProvisionResponse)(nil),   // 5: provisioner.ProvisionResponse
-	(*CompleteRequest)(nil),     // 6: provisioner.CompleteRequest
-	(*CompleteResponse)(nil),    // 7: provisioner.CompleteResponse
+	(*FinalizeRequest)(nil),     // 6: provisioner.FinalizeRequest
+	(*FinalizeResponse)(nil),    // 7: provisioner.FinalizeResponse
 	(*DeprovisionRequest)(nil),  // 8: provisioner.DeprovisionRequest
 	(*DeprovisionResponse)(nil), // 9: provisioner.DeprovisionResponse
 	(*CloseRequest)(nil),        // 10: provisioner.CloseRequest
@@ -648,26 +648,26 @@ var file_provisioner_proto_goTypes = []any{
 	nil,                         // 13: provisioner.ProvisionRequest.LabelsEntry
 	nil,                         // 14: provisioner.ProvisionRequest.ParamsEntry
 	nil,                         // 15: provisioner.ProvisionResponse.TargetEntry
-	nil,                         // 16: provisioner.CompleteRequest.LabelsEntry
-	nil,                         // 17: provisioner.CompleteRequest.ParamsEntry
+	nil,                         // 16: provisioner.FinalizeRequest.LabelsEntry
+	nil,                         // 17: provisioner.FinalizeRequest.ParamsEntry
 }
 var file_provisioner_proto_depIdxs = []int32{
 	12, // 0: provisioner.InitRequest.config:type_name -> provisioner.InitRequest.ConfigEntry
 	13, // 1: provisioner.ProvisionRequest.labels:type_name -> provisioner.ProvisionRequest.LabelsEntry
 	14, // 2: provisioner.ProvisionRequest.params:type_name -> provisioner.ProvisionRequest.ParamsEntry
 	15, // 3: provisioner.ProvisionResponse.target:type_name -> provisioner.ProvisionResponse.TargetEntry
-	16, // 4: provisioner.CompleteRequest.labels:type_name -> provisioner.CompleteRequest.LabelsEntry
-	17, // 5: provisioner.CompleteRequest.params:type_name -> provisioner.CompleteRequest.ParamsEntry
+	16, // 4: provisioner.FinalizeRequest.labels:type_name -> provisioner.FinalizeRequest.LabelsEntry
+	17, // 5: provisioner.FinalizeRequest.params:type_name -> provisioner.FinalizeRequest.ParamsEntry
 	0,  // 6: provisioner.Provisioner.Init:input_type -> provisioner.InitRequest
 	2,  // 7: provisioner.Provisioner.Ping:input_type -> provisioner.PingRequest
 	4,  // 8: provisioner.Provisioner.Provision:input_type -> provisioner.ProvisionRequest
-	6,  // 9: provisioner.Provisioner.Complete:input_type -> provisioner.CompleteRequest
+	6,  // 9: provisioner.Provisioner.Finalize:input_type -> provisioner.FinalizeRequest
 	8,  // 10: provisioner.Provisioner.Deprovision:input_type -> provisioner.DeprovisionRequest
 	10, // 11: provisioner.Provisioner.Close:input_type -> provisioner.CloseRequest
 	1,  // 12: provisioner.Provisioner.Init:output_type -> provisioner.InitResponse
 	3,  // 13: provisioner.Provisioner.Ping:output_type -> provisioner.PingResponse
 	5,  // 14: provisioner.Provisioner.Provision:output_type -> provisioner.ProvisionResponse
-	7,  // 15: provisioner.Provisioner.Complete:output_type -> provisioner.CompleteResponse
+	7,  // 15: provisioner.Provisioner.Finalize:output_type -> provisioner.FinalizeResponse
 	9,  // 16: provisioner.Provisioner.Deprovision:output_type -> provisioner.DeprovisionResponse
 	11, // 17: provisioner.Provisioner.Close:output_type -> provisioner.CloseResponse
 	12, // [12:18] is the sub-list for method output_type

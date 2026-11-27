@@ -6,10 +6,10 @@ import "context"
 // steps around the restore, because there are two kinds of resource:
 //
 //   - a container the restore fills: a directory, a bucket, an empty volume.
-//     Provision creates it and Complete has nothing left to do;
+//     Provision creates it and Finalize has nothing left to do;
 //   - a resource built from the restored data: an instance that boots the
 //     disk the snapshot holds. Provision only says where the exporter puts
-//     the data, and Complete builds the resource from it.
+//     the data, and Finalize builds the resource from it.
 //
 // Provision answers a handle before anything is restored, so whatever a
 // failed or abandoned restore leaves behind can be deprovisioned.
@@ -17,8 +17,8 @@ type Provisioner interface {
 	Ping(ctx context.Context) error
 	// Provision runs before the restore and answers the exporter target.
 	Provision(ctx context.Context, req ProvisionRequest) (*ProvisionResponse, error)
-	// Complete runs once the restore into the target succeeded.
-	Complete(ctx context.Context, req CompleteRequest) (*CompleteResponse, error)
+	// Finalize runs once the restore into the target succeeded.
+	Finalize(ctx context.Context, req FinalizeRequest) (*FinalizeResponse, error)
 	// Deprovision deletes everything the handle names, at whatever step the
 	// restore stopped. It is safe to call twice.
 	Deprovision(ctx context.Context, handle string) error
@@ -35,16 +35,16 @@ type ProvisionRequest struct {
 	Params map[string]string
 }
 
-// CompleteRequest is what Provision was given, with the handle it answered.
-type CompleteRequest struct {
+// FinalizeRequest is what Provision was given, with the handle it answered.
+type FinalizeRequest struct {
 	Handle string
 	Labels map[string]string
 	Params map[string]string
 }
 
-// CompleteResponse says what now exists. An empty Handle keeps the one
+// FinalizeResponse says what now exists. An empty Handle keeps the one
 // Provision answered; an empty Location keeps the target's.
-type CompleteResponse struct {
+type FinalizeResponse struct {
 	Handle   string
 	Location string
 }

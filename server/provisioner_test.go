@@ -29,8 +29,8 @@ func (f *fakeProvisioner) Provision(_ context.Context, req integration.Provision
 	}, nil
 }
 
-func (f *fakeProvisioner) Complete(_ context.Context, req integration.CompleteRequest) (*integration.CompleteResponse, error) {
-	return &integration.CompleteResponse{
+func (f *fakeProvisioner) Finalize(_ context.Context, req integration.FinalizeRequest) (*integration.FinalizeResponse, error) {
+	return &integration.FinalizeResponse{
 		Handle:   req.Handle + "-built-" + req.Params["size"],
 		Location: "fs:///built/" + req.Labels["plakman.job"],
 	}, nil
@@ -90,7 +90,7 @@ func TestProvisionerRoundTrip(t *testing.T) {
 	require.Equal(t, "fs", res.Protocol)
 	require.Equal(t, map[string]string{"location": "fs:///tmp/x"}, res.Target)
 
-	done, err := p.Complete(ctx, integration.CompleteRequest{
+	done, err := p.Finalize(ctx, integration.FinalizeRequest{
 		Handle: res.Handle,
 		Labels: map[string]string{"plakman.job": "42"},
 		Params: map[string]string{"size": "small"},

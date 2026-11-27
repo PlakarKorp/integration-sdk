@@ -10,7 +10,7 @@ service Provisioner {
   rpc Init(InitRequest) returns (InitResponse);
   rpc Ping(PingRequest) returns (PingResponse);
   rpc Provision(ProvisionRequest) returns (ProvisionResponse);
-  rpc Complete(CompleteRequest) returns (CompleteResponse);
+  rpc Finalize(FinalizeRequest) returns (FinalizeResponse);
   rpc Deprovision(DeprovisionRequest) returns (DeprovisionResponse);
   rpc Close(CloseRequest) returns (CloseResponse);
 }
@@ -45,7 +45,7 @@ message ProvisionResponse {
   map<string, string> target = 3;
 }
 
-message CompleteRequest {
+message FinalizeRequest {
   // The handle Provision answered.
   string handle = 1;
   // The labels and params Provision was given.
@@ -53,7 +53,7 @@ message CompleteRequest {
   map<string, string> params = 3;
 }
 
-message CompleteResponse {
+message FinalizeResponse {
   // Handle replaces the one Provision answered, when what now exists is
   // named differently. Empty keeps it.
   string handle = 1;

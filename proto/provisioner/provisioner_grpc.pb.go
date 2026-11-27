@@ -22,7 +22,7 @@ const (
 	Provisioner_Init_FullMethodName        = "/provisioner.Provisioner/Init"
 	Provisioner_Ping_FullMethodName        = "/provisioner.Provisioner/Ping"
 	Provisioner_Provision_FullMethodName   = "/provisioner.Provisioner/Provision"
-	Provisioner_Complete_FullMethodName    = "/provisioner.Provisioner/Complete"
+	Provisioner_Finalize_FullMethodName    = "/provisioner.Provisioner/Finalize"
 	Provisioner_Deprovision_FullMethodName = "/provisioner.Provisioner/Deprovision"
 	Provisioner_Close_FullMethodName       = "/provisioner.Provisioner/Close"
 )
@@ -37,7 +37,7 @@ type ProvisionerClient interface {
 	Init(ctx context.Context, in *InitRequest, opts ...grpc.CallOption) (*InitResponse, error)
 	Ping(ctx context.Context, in *PingRequest, opts ...grpc.CallOption) (*PingResponse, error)
 	Provision(ctx context.Context, in *ProvisionRequest, opts ...grpc.CallOption) (*ProvisionResponse, error)
-	Complete(ctx context.Context, in *CompleteRequest, opts ...grpc.CallOption) (*CompleteResponse, error)
+	Finalize(ctx context.Context, in *FinalizeRequest, opts ...grpc.CallOption) (*FinalizeResponse, error)
 	Deprovision(ctx context.Context, in *DeprovisionRequest, opts ...grpc.CallOption) (*DeprovisionResponse, error)
 	Close(ctx context.Context, in *CloseRequest, opts ...grpc.CallOption) (*CloseResponse, error)
 }
@@ -80,10 +80,10 @@ func (c *provisionerClient) Provision(ctx context.Context, in *ProvisionRequest,
 	return out, nil
 }
 
-func (c *provisionerClient) Complete(ctx context.Context, in *CompleteRequest, opts ...grpc.CallOption) (*CompleteResponse, error) {
+func (c *provisionerClient) Finalize(ctx context.Context, in *FinalizeRequest, opts ...grpc.CallOption) (*FinalizeResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CompleteResponse)
-	err := c.cc.Invoke(ctx, Provisioner_Complete_FullMethodName, in, out, cOpts...)
+	out := new(FinalizeResponse)
+	err := c.cc.Invoke(ctx, Provisioner_Finalize_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -120,7 +120,7 @@ type ProvisionerServer interface {
 	Init(context.Context, *InitRequest) (*InitResponse, error)
 	Ping(context.Context, *PingRequest) (*PingResponse, error)
 	Provision(context.Context, *ProvisionRequest) (*ProvisionResponse, error)
-	Complete(context.Context, *CompleteRequest) (*CompleteResponse, error)
+	Finalize(context.Context, *FinalizeRequest) (*FinalizeResponse, error)
 	Deprovision(context.Context, *DeprovisionRequest) (*DeprovisionResponse, error)
 	Close(context.Context, *CloseRequest) (*CloseResponse, error)
 	mustEmbedUnimplementedProvisionerServer()
@@ -142,8 +142,8 @@ func (UnimplementedProvisionerServer) Ping(context.Context, *PingRequest) (*Ping
 func (UnimplementedProvisionerServer) Provision(context.Context, *ProvisionRequest) (*ProvisionResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Provision not implemented")
 }
-func (UnimplementedProvisionerServer) Complete(context.Context, *CompleteRequest) (*CompleteResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method Complete not implemented")
+func (UnimplementedProvisionerServer) Finalize(context.Context, *FinalizeRequest) (*FinalizeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Finalize not implemented")
 }
 func (UnimplementedProvisionerServer) Deprovision(context.Context, *DeprovisionRequest) (*DeprovisionResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Deprovision not implemented")
@@ -226,20 +226,20 @@ func _Provisioner_Provision_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Provisioner_Complete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CompleteRequest)
+func _Provisioner_Finalize_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FinalizeRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ProvisionerServer).Complete(ctx, in)
+		return srv.(ProvisionerServer).Finalize(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Provisioner_Complete_FullMethodName,
+		FullMethod: Provisioner_Finalize_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProvisionerServer).Complete(ctx, req.(*CompleteRequest))
+		return srv.(ProvisionerServer).Finalize(ctx, req.(*FinalizeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -300,8 +300,8 @@ var Provisioner_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Provisioner_Provision_Handler,
 		},
 		{
-			MethodName: "Complete",
-			Handler:    _Provisioner_Complete_Handler,
+			MethodName: "Finalize",
+			Handler:    _Provisioner_Finalize_Handler,
 		},
 		{
 			MethodName: "Deprovision",
