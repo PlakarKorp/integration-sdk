@@ -58,6 +58,7 @@ func (g *grpcInventoryServer) List(req *inventory.ListRequest, stream grpc.Serve
 				Service:  res.Service,
 				Resource: res.Resource,
 				Details:  res.Details,
+				Parents:  res.Parents,
 				// Re-normalized: an integration may skip CountryOf.
 				Country: string(integration.CountryOf(string(res.Country))),
 			}

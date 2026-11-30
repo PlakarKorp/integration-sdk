@@ -19,6 +19,7 @@ type fakeInventoryServer struct {
 	proto.UnimplementedInventoryServer
 
 	country string
+	parents []string
 }
 
 func (f *fakeInventoryServer) Init(context.Context, *proto.InitRequest) (*proto.InitResponse, error) {
@@ -32,6 +33,7 @@ func (f *fakeInventoryServer) List(_ *proto.ListRequest, stream grpc.ServerStrea
 		Name:    "one",
 		Region:  "nl-ams",
 		Country: f.country,
+		Parents: f.parents,
 	}})
 }
 
@@ -82,6 +84,29 @@ func TestInventoryListNormalizesCountry(t *testing.T) {
 			entry := <-c
 			require.NotNil(t, entry, "expected an entry")
 			require.Equal(t, tt.want, entry.Country)
+		})
+	}
+}
+
+func TestInventoryListParents(t *testing.T) {
+	tests := []struct {
+		name    string
+		parents []string
+	}{
+		{"none", nil},
+		{"one", []string{"urn:test:parent"}},
+		{"many", []string{"urn:test:a", "urn:test:b"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			inv := dialInventory(t, &fakeInventoryServer{parents: tt.parents})
+
+			c := make(chan *integration.InventoryEntry, 4)
+			require.NoError(t, inv.List(context.Background(), c))
+			entry := <-c
+			require.NotNil(t, entry, "expected an entry")
+			require.Equal(t, tt.parents, entry.Parents)
 		})
 	}
 }

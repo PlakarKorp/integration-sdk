@@ -49,6 +49,10 @@ type InventoryEntry struct {
 	Details   []byte // Additional backend-specific content
 	Endpoints []HostEndpoint
 
+	// URNs of the immediate parents of this entry, to depict a hierarchy
+	// between inventory objects. Empty means a root entry.
+	Parents []string
+
 	// Fill via CountryOf. Report it on every entry you can.
 	Country Country
 }
