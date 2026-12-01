@@ -79,6 +79,7 @@ func (inv *grpcInventoryClient) List(ctx context.Context, entries chan<- *integr
 			Service:  res.Entry.Service,
 			Resource: res.Entry.Resource,
 			Details:  res.Entry.Details,
+			Parents:  res.Entry.Parents,
 			Country:  integration.CountryOf(res.Entry.GetCountry()),
 		}
 

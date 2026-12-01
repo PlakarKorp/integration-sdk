@@ -38,6 +38,9 @@ message InventoryEntry {
   // Empty means unknown -- never "same as the inventory", which has no country
   // of its own.
   string country = 11;
+
+  // URNs of the immediate parents of this entry. Empty means a root entry.
+  repeated string parents = 12;
 }
 
 message ListRequest {
