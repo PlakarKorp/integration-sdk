@@ -2,9 +2,7 @@ package integration
 
 import "context"
 
-// Resolver lists the values a field of a connector's form may take, by asking
-// the provider. A connector serves it next to its own service. It never
-// changes anything at the provider.
+// Resolver lists the possible values for another connector parameters.
 type Resolver interface {
 	Resolve(ctx context.Context, req ResolveRequest) (*ResolveResponse, error)
 }

@@ -16,6 +16,7 @@ import (
 // fakeInventory reports a country on the one entry it lists.
 type fakeInventory struct {
 	country integration.Country
+	parents []string
 }
 
 func (f *fakeInventory) List(ctx context.Context, c chan<- *integration.InventoryEntry) error {
@@ -26,6 +27,7 @@ func (f *fakeInventory) List(ctx context.Context, c chan<- *integration.Inventor
 		Name:    "one",
 		Region:  "nl-ams",
 		Country: f.country,
+		Parents: f.parents,
 	}
 	return nil
 }
@@ -82,6 +84,29 @@ func TestInventoryListSendsNormalizedCountry(t *testing.T) {
 			res, err := stream.Recv()
 			require.NoError(t, err)
 			require.Equal(t, tt.want, res.GetEntry().GetCountry(), "wire country")
+		})
+	}
+}
+
+func TestInventoryListSendsParents(t *testing.T) {
+	tests := []struct {
+		name    string
+		parents []string
+	}{
+		{"none", nil},
+		{"one", []string{"urn:test:parent"}},
+		{"many", []string{"urn:test:a", "urn:test:b"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := dialInventory(t, &fakeInventory{parents: tt.parents})
+
+			stream, err := client.List(context.Background(), &proto.ListRequest{})
+			require.NoError(t, err)
+			res, err := stream.Recv()
+			require.NoError(t, err)
+			require.Equal(t, tt.parents, res.GetEntry().GetParents(), "wire parents")
 		})
 	}
 }

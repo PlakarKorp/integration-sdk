@@ -176,7 +176,9 @@ type InventoryEntry struct {
 	// Where this resource physically sits, as an ISO 3166-1 alpha-2 code.
 	// Empty means unknown -- never "same as the inventory", which has no country
 	// of its own.
-	Country       string `protobuf:"bytes,11,opt,name=country,proto3" json:"country,omitempty"`
+	Country string `protobuf:"bytes,11,opt,name=country,proto3" json:"country,omitempty"`
+	// URNs of the immediate parents of this entry. Empty means a root entry.
+	Parents       []string `protobuf:"bytes,12,rep,name=parents,proto3" json:"parents,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -286,6 +288,13 @@ func (x *InventoryEntry) GetCountry() string {
 		return x.Country
 	}
 	return ""
+}
+
+func (x *InventoryEntry) GetParents() []string {
+	if x != nil {
+		return x.Parents
+	}
+	return nil
 }
 
 type ListRequest struct {
@@ -459,7 +468,7 @@ const file_inventory_proto_rawDesc = "" +
 	"attributes\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb5\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcf\x02\n" +
 	"\x0eInventoryEntry\x12\x14\n" +
 	"\x05class\x18\x01 \x01(\tR\x05class\x12\x1a\n" +
 	"\bsubclass\x18\x02 \x01(\tR\bsubclass\x12\x12\n" +
@@ -472,7 +481,8 @@ const file_inventory_proto_rawDesc = "" +
 	"\adetails\x18\t \x01(\fR\adetails\x125\n" +
 	"\tendpoints\x18\n" +
 	" \x03(\v2\x17.inventory.HostEndpointR\tendpoints\x12\x18\n" +
-	"\acountry\x18\v \x01(\tR\acountry\"\r\n" +
+	"\acountry\x18\v \x01(\tR\acountry\x12\x18\n" +
+	"\aparents\x18\f \x03(\tR\aparents\"\r\n" +
 	"\vListRequest\"?\n" +
 	"\fListResponse\x12/\n" +
 	"\x05entry\x18\x01 \x01(\v2\x19.inventory.InventoryEntryR\x05entry\"\x0e\n" +
