@@ -13,8 +13,8 @@ connectors:
     protocols: [example-localdir]
     class: file-storage
     validator: ./cmd/example-provisioner/schema.json
-    parameters: ./cmd/example-provisioner/parameters.json
-    parameters_ui: ./cmd/example-provisioner/parameters.ui.json
+    factory: ./cmd/example-provisioner/factory.json
+    factory_ui: ./cmd/example-provisioner/factory.ui.json
     extra_files:
-      - ./cmd/example-provisioner/parameters.json
-      - ./cmd/example-provisioner/parameters.ui.json
+      - ./cmd/example-provisioner/factory.json
+      - ./cmd/example-provisioner/factory.ui.json
