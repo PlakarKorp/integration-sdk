@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"os"
@@ -609,6 +610,14 @@ func TestExporter_TransmitRecordsCollapsesEOF(t *testing.T) {
 	}
 }
 
+func TestExporter_LegacyReadFailureFailsExport(t *testing.T) {
+	readErr := fmt.Errorf("read packfile: %w", io.EOF)
+	exp := dialFailing(t, &fakeExporter{})
+
+	err := exportRecords(t, exp, recordOf("f", []byte("data"), readErr))
+	require.ErrorIs(t, err, readErr)
+}
+
 // ---------------------------------------------------------------------------
 // Entry protocol (PutData)
 // ---------------------------------------------------------------------------
@@ -732,21 +741,28 @@ func TestExporter_EntrySendsDirectoriesWithoutPayload(t *testing.T) {
 // carries on.
 func TestExporter_EntryReadFailureIsPerRecord(t *testing.T) {
 	boom := errors.New("boom")
+	wrappedEOF := fmt.Errorf("read packfile: %w", io.EOF)
+	wrappedUnexpectedEOF := fmt.Errorf("read packfile: %w", io.ErrUnexpectedEOF)
 
+	big := bytes.Repeat([]byte("x"), inlineThreshold*3)
 	for _, tc := range []struct {
 		name    string
 		payload []byte
+		err     error
 	}{
 		// fails while probing for the inline threshold
-		{"probing", []byte("short")},
+		{"probing", []byte("short"), boom},
+		{"probing, wrapped EOF", []byte("short"), wrappedEOF},
+		{"probing, wrapped unexpected EOF", []byte("short"), wrappedUnexpectedEOF},
 		// fails once the payload is already on its way
-		{"uploading", bytes.Repeat([]byte("x"), inlineThreshold*3)},
+		{"uploading", big, boom},
+		{"uploading, wrapped EOF", big, wrappedEOF},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			srv := newEntryServer()
 			exp := dialEntryServer(t, srv, 4)
 
-			rec := recordOf(tc.name, tc.payload, boom)
+			rec := recordOf(tc.name, tc.payload, tc.err)
 			require.NoError(t, exportRecords(t, exp, rec, recordOf("ok", []byte("fine"), nil)))
 
 			srv.mu.Lock()
@@ -754,7 +770,7 @@ func TestExporter_EntryReadFailureIsPerRecord(t *testing.T) {
 
 			require.Len(t, srv.payloadErrs, 1)
 			for _, msg := range srv.payloadErrs {
-				require.Contains(t, msg, boom.Error())
+				require.Contains(t, msg, tc.err.Error())
 			}
 			require.Len(t, srv.received, 1, "only the good record completes")
 		})

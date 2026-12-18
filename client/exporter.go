@@ -171,7 +171,7 @@ func (g *Exporter) transmitRecords(stream grpc.BidiStreamingClient[proto.ExportR
 					return unwrap(err)
 				}
 			}
-			if errors.Is(err, io.EOF) {
+			if err == io.EOF {
 				record.Reader.Close()
 				break
 			}
@@ -296,7 +296,7 @@ func probe(record *integration.Record) (buf []byte, inline bool, err error) {
 	buf = make([]byte, inlineThreshold)
 	n, err := io.ReadFull(record.Reader, buf)
 	switch {
-	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF):
+	case err == io.EOF, err == io.ErrUnexpectedEOF:
 		// short read: that was all of it.  Keep the slice
 		// non-nil so that an empty payload stays distinct from
 		// no payload at all.
@@ -368,7 +368,7 @@ func (g *Exporter) putData(ctx context.Context, job payloadJob) error {
 				return finish(err)
 			}
 		}
-		if errors.Is(err, io.EOF) {
+		if err == io.EOF {
 			break
 		}
 		if err != nil {
