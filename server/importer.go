@@ -203,7 +203,7 @@ func (plugin *importerPluginServer) Open(req *proto.OpenRequest, stream grpc.Ser
 			}
 		}
 		if err != nil {
-			if errors.Is(err, io.EOF) {
+			if err == io.EOF {
 				return nil
 			}
 			return err

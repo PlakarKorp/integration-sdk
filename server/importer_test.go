@@ -19,6 +19,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"net"
@@ -300,6 +301,31 @@ func TestImporterServerOpenErrors(t *testing.T) {
 		send: func(*importerpb.OpenResponse) error { return boom },
 	})
 	require.ErrorIs(t, err, boom)
+}
+
+func TestImporterServerOpenReadFailure(t *testing.T) {
+	ctx := t.Context()
+	readErr := fmt.Errorf("read body: %w", io.EOF)
+
+	payload := io.NopCloser(io.MultiReader(strings.NewReader("hel"), errReader{readErr}))
+	fake := &fakeImporter{records: []*integration.Record{
+		{Pathname: "/a", FileInfo: integration.FileInfo{Lname: "a", Lsize: 5, Lmode: 0o644}, Reader: payload},
+	}}
+	imp, err := client.NewImporter(ctx, dialImporter(t, importing(fake)), &integration.Options{}, "p", nil)
+	require.NoError(t, err)
+
+	records := make(chan *integration.Record, 1)
+	results := make(chan *integration.Result, 1)
+	done := make(chan error, 1)
+	go func() { _, err := imp.Import(ctx, records, results); done <- err }()
+
+	for rec := range records {
+		_, err := io.ReadAll(rec.Reader)
+		require.ErrorContains(t, err, readErr.Error())
+		results <- rec.Error(err)
+	}
+	close(results)
+	require.NoError(t, <-done)
 }
 
 type errReader struct{ err error }
