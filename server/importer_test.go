@@ -305,3 +305,83 @@ func TestImporterServerOpenErrors(t *testing.T) {
 type errReader struct{ err error }
 
 func (e errReader) Read([]byte) (int, error) { return 0, e.err }
+
+// cleaningImporter cleans up for as long as the test says once its
+// stream is cancelled.
+type cleaningImporter struct {
+	*slowCleanup
+}
+
+func (i *cleaningImporter) Origin() string             { return "o" }
+func (i *cleaningImporter) Type() string               { return "t" }
+func (i *cleaningImporter) Root() string               { return "/r" }
+func (i *cleaningImporter) Flags() location.Flags      { return 0 }
+func (i *cleaningImporter) Ping(context.Context) error { return nil }
+
+func (i *cleaningImporter) Import(ctx context.Context, records chan<- *integration.Record, _ <-chan *integration.Result) (map[string]string, error) {
+	defer close(records)
+	return nil, i.run(ctx)
+}
+
+func (i *cleaningImporter) Close(context.Context) error {
+	i.close()
+	return nil
+}
+
+// startCancelledImport starts an import through the SDK client and
+// cancels it once the importer runs, as plakar does when a job is
+// cancelled.
+func startCancelledImport(t *testing.T, fake *cleaningImporter) integration.Importer {
+	t.Helper()
+	imp, err := client.NewImporter(t.Context(), dialImporter(t, importing(fake)), &integration.Options{MaxConcurrency: 4}, "fs", nil)
+	require.NoError(t, err)
+
+	ctx, cancel := context.WithCancel(t.Context())
+	records := make(chan *integration.Record, 4)
+	go func() { _, _ = imp.Import(ctx, records, nil) }()
+
+	waitFor(t, fake.running, "the import to start")
+	cancel()
+	waitFor(t, fake.started, "the import to start cleaning up")
+	return imp
+}
+
+func TestImporterServerCloseWaitsForCancelledImport(t *testing.T) {
+	fake := &cleaningImporter{newSlowCleanup()}
+	imp := startCancelledImport(t, fake)
+
+	closed := make(chan error, 1)
+	go func() { closed <- imp.Close(t.Context()) }()
+
+	select {
+	case <-closed:
+		require.Fail(t, "Close returned while the cancelled import was still cleaning up")
+	case <-time.After(100 * time.Millisecond):
+	}
+
+	close(fake.finish)
+	select {
+	case err := <-closed:
+		require.NoError(t, err)
+	case <-time.After(5 * time.Second):
+		require.Fail(t, "Close did not return after the import cleaned up")
+	}
+	require.True(t, <-fake.closed, "the importer was closed before its import cleaned up")
+}
+
+func TestImporterServerCloseStopsWaitingWithContext(t *testing.T) {
+	fake := &cleaningImporter{newSlowCleanup()}
+	defer close(fake.finish)
+	imp := startCancelledImport(t, fake)
+
+	// the client's call ends with the same deadline the server waits by.
+	ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+	defer cancel()
+	require.Error(t, imp.Close(ctx))
+	select {
+	case clean := <-fake.closed:
+		require.False(t, clean)
+	case <-time.After(5 * time.Second):
+		require.Fail(t, "the importer was not closed after the wait ran out")
+	}
+}
