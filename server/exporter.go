@@ -369,10 +369,11 @@ func (plugin *exporterPluginServer) transmitResults(stream grpc.BidiStreamingSer
 }
 
 func (plugin *exporterPluginServer) Export(stream grpc.BidiStreamingServer[proto.ExportRequest, proto.ExportResponse]) error {
-	exp, err := plugin.instance.get()
+	exp, release, err := plugin.instance.acquire(stream.Context())
 	if err != nil {
 		return err
 	}
+	defer release()
 
 	// the header is optional: older clients start with the records.
 	first, err := stream.Recv()
@@ -421,6 +422,10 @@ func (plugin *exporterPluginServer) Close(ctx context.Context, req *proto.CloseR
 	// we are done for good: release the payloads still waiting,
 	// before the exporter gets a chance to wait on one of them.
 	plugin.inflight.fail(ErrExporterClosed)
+
+	// let an export the client gave up on finish its cleanup.  The
+	// exporter is closed even when ctx ends the wait first.
+	_ = plugin.instance.wait(ctx)
 
 	if err := exp.Close(ctx); err != nil {
 		return nil, err

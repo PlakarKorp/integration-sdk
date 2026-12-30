@@ -122,10 +122,11 @@ func (plugin *importerPluginServer) receiveResults(stream grpc.BidiStreamingServ
 }
 
 func (plugin *importerPluginServer) Import(stream grpc.BidiStreamingServer[proto.ImportRequest, proto.ImportResponse]) error {
-	imp, err := plugin.instance.get()
+	imp, release, err := plugin.instance.acquire(stream.Context())
 	if err != nil {
 		return err
 	}
+	defer release()
 
 	var (
 		size    = plugin.maxconcurrency
@@ -219,6 +220,10 @@ func (plugin *importerPluginServer) Close(ctx context.Context, req *proto.CloseR
 	}
 
 	plugin.readers.Close()
+
+	// let an import the client gave up on finish its cleanup.  The
+	// importer is closed even when ctx ends the wait first.
+	_ = plugin.instance.wait(ctx)
 
 	if err := imp.Close(ctx); err != nil {
 		return nil, err

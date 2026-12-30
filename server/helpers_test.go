@@ -97,3 +97,52 @@ func serveOn(t *testing.T, serve func(net.Listener) error) *grpc.ClientConn {
 	t.Cleanup(func() { conn.Close() })
 	return conn
 }
+
+// slowCleanup is the part of a fake integration that cleans up after its
+// stream is cancelled, for as long as the test says, and reports at Close
+// whether that cleanup was over.
+type slowCleanup struct {
+	running chan struct{} // closed once the stream handler runs
+	started chan struct{} // closed once the cleanup starts
+	finish  chan struct{} // the test closes it to end the cleanup
+	cleaned chan struct{} // closed once the cleanup is over
+	closed  chan bool     // gets, at Close, whether cleaned was
+}
+
+func newSlowCleanup() *slowCleanup {
+	return &slowCleanup{
+		running: make(chan struct{}),
+		started: make(chan struct{}),
+		finish:  make(chan struct{}),
+		cleaned: make(chan struct{}),
+		closed:  make(chan bool, 1),
+	}
+}
+
+// run waits for ctx to be cancelled, then cleans up.
+func (s *slowCleanup) run(ctx context.Context) error {
+	close(s.running)
+	<-ctx.Done()
+	close(s.started)
+	<-s.finish
+	close(s.cleaned)
+	return ctx.Err()
+}
+
+func (s *slowCleanup) close() {
+	select {
+	case <-s.cleaned:
+		s.closed <- true
+	default:
+		s.closed <- false
+	}
+}
+
+func waitFor(t *testing.T, ch <-chan struct{}, what string) {
+	t.Helper()
+	select {
+	case <-ch:
+	case <-time.After(5 * time.Second):
+		require.Fail(t, "timeout waiting for "+what)
+	}
+}

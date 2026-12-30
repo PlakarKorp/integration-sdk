@@ -20,7 +20,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 )
 
@@ -841,5 +843,91 @@ func TestExporterServerExportMeta(t *testing.T) {
 			require.Equal(t, tc.wantMeta, exp.meta)
 			require.Len(t, exp.got, tc.wantGot)
 		})
+	}
+}
+
+// cleaningExporter cleans up for as long as the test says once its
+// stream is cancelled.
+type cleaningExporter struct {
+	*slowCleanup
+}
+
+func (e *cleaningExporter) Origin() string             { return "o" }
+func (e *cleaningExporter) Type() string               { return "t" }
+func (e *cleaningExporter) Root() string               { return "/" }
+func (e *cleaningExporter) Flags() location.Flags      { return 0 }
+func (e *cleaningExporter) Ping(context.Context) error { return nil }
+
+func (e *cleaningExporter) Export(ctx context.Context, _ map[string]string, _ <-chan *integration.Record, results chan<- *integration.Result) error {
+	defer close(results)
+	return e.run(ctx)
+}
+
+func (e *cleaningExporter) Close(context.Context) error {
+	e.close()
+	return nil
+}
+
+// startCancelledExport starts an export on exp and cancels it once the
+// exporter runs, as a client giving up does.
+func startCancelledExport(t *testing.T, exp *cleaningExporter) proto.ExporterClient {
+	t.Helper()
+	client := dialPlugin(t, exp)
+
+	ctx, cancel := context.WithCancel(t.Context())
+	stream, err := client.Export(ctx)
+	require.NoError(t, err)
+	err = stream.Send(&proto.ExportRequest{
+		Packet: &proto.ExportRequest_Header{Header: &proto.ExportHeader{}},
+	})
+	require.NoError(t, err)
+
+	waitFor(t, exp.running, "the export to start")
+	cancel()
+	waitFor(t, exp.started, "the export to start cleaning up")
+	return client
+}
+
+func TestExporterServerCloseWaitsForCancelledExport(t *testing.T) {
+	exp := &cleaningExporter{newSlowCleanup()}
+	client := startCancelledExport(t, exp)
+
+	closed := make(chan error, 1)
+	go func() {
+		_, err := client.Close(t.Context(), &proto.CloseRequest{})
+		closed <- err
+	}()
+
+	select {
+	case <-closed:
+		require.Fail(t, "Close returned while the cancelled export was still cleaning up")
+	case <-time.After(100 * time.Millisecond):
+	}
+
+	close(exp.finish)
+	select {
+	case err := <-closed:
+		require.NoError(t, err)
+	case <-time.After(5 * time.Second):
+		require.Fail(t, "Close did not return after the export cleaned up")
+	}
+	require.True(t, <-exp.closed, "the exporter was closed before its export cleaned up")
+}
+
+func TestExporterServerCloseStopsWaitingWithContext(t *testing.T) {
+	exp := &cleaningExporter{newSlowCleanup()}
+	defer close(exp.finish)
+	client := startCancelledExport(t, exp)
+
+	// the client's call ends with the same deadline the server waits by.
+	ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+	defer cancel()
+	_, err := client.Close(ctx, &proto.CloseRequest{})
+	require.Equal(t, codes.DeadlineExceeded, status.Code(err))
+	select {
+	case clean := <-exp.closed:
+		require.False(t, clean)
+	case <-time.After(5 * time.Second):
+		require.Fail(t, "the exporter was not closed after the wait ran out")
 	}
 }
